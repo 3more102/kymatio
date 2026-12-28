@@ -21,11 +21,12 @@ class NumpyBackend3D(NumpyBackend):
                 $\\sqrt{\\sum_m (\\text{input}_\\text{array} \\star \\psi_{j,l,m})^2)}$
                 which is covariant to 3D translations and rotations.
         """
+        magnitude = cls._np.abs(x)
         if module is None:
-            module = cls._np.abs(x) ** 2
-        else:
-            module = module ** 2 + cls._np.abs(x) ** 2
-        return cls._np.sqrt(module)
+            return magnitude
+        # hypot avoids premature overflow/underflow from squaring the
+        # components when their Euclidean norm is still representable.
+        return cls._np.hypot(module, magnitude)
 
     @classmethod
     def compute_integrals(cls, input_array, integral_powers):
