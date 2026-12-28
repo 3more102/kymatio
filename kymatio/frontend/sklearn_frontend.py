@@ -1,3 +1,5 @@
+import math
+
 from sklearn.base import BaseEstimator, TransformerMixin
 
 
@@ -7,6 +9,15 @@ class ScatteringTransformerMixin(BaseEstimator, TransformerMixin):
         return self
 
     def predict(self, x):
+        # Each sample must contain a whole number of flattened signals.
+        # Reshaping a batch without this check can merge or split samples.
+        n_features = math.prod(self.shape)
+        if (x.ndim == 0 or x.shape[-1] == 0 or
+                x.shape[-1] % n_features != 0):
+            raise ValueError(
+                "Expected positive flattened feature width divisible by {}, "
+                "got shape {}."
+                .format(n_features, x.shape))
         batch_shape = x.shape[:-1]
         x = x.reshape((-1,) + self.shape)
         Sx = self.scattering(x)
