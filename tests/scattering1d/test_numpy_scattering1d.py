@@ -163,3 +163,39 @@ def test_Q(backend, frontend):
 
     assert Sc_int_out.shape == Sc_tuple_out.shape
     assert np.allclose(Sc_int_out, Sc_tuple_out)
+
+
+@pytest.mark.parametrize("T", [None, 24, 32])
+@pytest.mark.parametrize("oversampling", [1, 2])
+def test_oversampling_matches_explicit_stride(T, oversampling):
+    J = 4
+    N = 256
+    expected_stride = 2 ** (int(math.log2(T or 2**J)) - oversampling)
+    x = np.linspace(-1.0, 1.0, N)
+
+    with pytest.warns(DeprecationWarning, match="oversampling"):
+        legacy = Scattering1D(J, N, T=T, oversampling=oversampling)
+    modern = Scattering1D(J, N, T=T, stride=expected_stride)
+    with pytest.warns(DeprecationWarning, match="oversampling"):
+        both = Scattering1D(J, N, T=T, stride=expected_stride,
+                            oversampling=oversampling)
+
+    assert legacy.stride == modern.stride == both.stride == expected_stride
+    result = modern(x)
+    assert result.shape[-1] == N // expected_stride
+    np.testing.assert_array_equal(legacy(x), result)
+    np.testing.assert_array_equal(both(x), result)
+
+
+@pytest.mark.parametrize("T", [None, 24, 32])
+@pytest.mark.parametrize("oversampling", [1, 2])
+@pytest.mark.parametrize("stride_multiplier", [0.5, 2])
+def test_oversampling_rejects_conflicting_stride(T, oversampling,
+                                                 stride_multiplier):
+    J = 4
+    expected_stride = 2 ** (int(math.log2(T or 2**J)) - oversampling)
+    conflicting_stride = int(expected_stride * stride_multiplier)
+    with pytest.warns(DeprecationWarning, match="oversampling"):
+        with pytest.raises(ValueError, match="incompatible"):
+            Scattering1D(J, 256, T=T, stride=conflicting_stride,
+                         oversampling=oversampling)

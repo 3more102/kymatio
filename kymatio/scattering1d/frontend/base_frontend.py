@@ -74,10 +74,11 @@ class ScatteringBase1D(ScatteringBase):
                 "Pass stride = 2**(J-oversampling) or "
                 "stride = 2**(log2(T)-oversampling) "
                 "to retain current behavior.", DeprecationWarning)
-            if not self._stride in [None, 2**(self.log2_T-self._oversampling-1)]:
+            legacy_stride = 2 ** (self.log2_T-self._oversampling)
+            if not self._stride in [None, legacy_stride]:
                 raise ValueError("oversampling={} and stride={}"
                     "are incompatible".format(self._oversampling, self._stride))
-            self._stride = 2 ** (self.log2_T-self._oversampling)
+            self._stride = legacy_stride
 
         # Compute the minimum support to pad (ideally)
         phi_f = gauss_1d(N_input, self.sigma0/self.T)
