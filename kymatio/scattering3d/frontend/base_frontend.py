@@ -1,3 +1,5 @@
+import math
+
 from ...frontend.base_frontend import ScatteringBase
 from ..filter_bank import solid_harmonic_filter_bank, gaussian_filter_bank
 
@@ -16,6 +18,8 @@ class ScatteringBase3D(ScatteringBase):
         self.rotation_covariant = rotation_covariant
         self.method = method
         self.points = points
+        if any(not math.isfinite(q) or q <= 0 for q in integral_powers):
+            raise ValueError("integral_powers must contain finite positive exponents")
         self.integral_powers = integral_powers
         self.backend = backend
 
@@ -88,8 +92,8 @@ class ScatteringBase3D(ScatteringBase):
             Specifies the method for obtaining scattering coefficients.
             Currently, only `'integral'` is available. Defaults to `'integral'`.
         integral_powers: array-like
-            List of exponents to the power of which moduli are raised before
-            integration.
+            List of finite positive exponents to the power of which moduli
+            are raised before integration.
         """
 
     _doc_scattering = \
