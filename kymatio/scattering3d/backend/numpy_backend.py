@@ -1,3 +1,5 @@
+from math import prod
+
 from ...backend.numpy_backend import NumpyBackend
 
 
@@ -48,8 +50,10 @@ class NumpyBackend3D(NumpyBackend):
                 to the powers p (l_p norms).
         """
         integrals = []
+        # An explicit spatial length also works when the batch has size zero.
+        flat_shape = (input_array.shape[0], prod(input_array.shape[1:]))
         for i_q, q in enumerate(integral_powers):
-            integrals.append((input_array ** q).reshape((input_array.shape[0], -1)).sum(axis=1))
+            integrals.append((input_array ** q).reshape(flat_shape).sum(axis=1))
         integrals = cls._np.float32(cls._np.stack(integrals, axis=-1))
         return integrals
 
