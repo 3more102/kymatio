@@ -1,3 +1,5 @@
+from math import prod
+
 import numpy as np
 import warnings
 
@@ -64,7 +66,7 @@ def get_3d_angles(cartesian_grid):
 
 def double_factorial(i):
     """Computes the double factorial of an integer."""
-    return 1 if (i < 1) else np.prod(np.arange(i, 0, -2))
+    return prod(range(i, 0, -2))
 
 
 def sqrt(x):
