@@ -25,3 +25,16 @@ def test_utils():
         x = np.array([-1, 0, 1], dtype='complex64')
         y = sqrt(x)
     assert len(record) == 0
+
+
+@pytest.mark.parametrize("invalid_mode", ["raise", "warn", "ignore"])
+def test_sqrt_restores_error_mode_on_failure(invalid_mode):
+    # An object array is comparable to zero, but the contained Python
+    # integer has no sqrt method, so NumPy's object ufunc raises.
+    with np.errstate(invalid=invalid_mode, divide="raise", over="warn"):
+        before = np.geterr()
+        with pytest.raises(TypeError):
+            sqrt(np.array([1, 2], dtype=object))
+        assert np.geterr() == before
+        np.testing.assert_array_equal(sqrt(np.array([1., 4.])), [1., 2.])
+        assert np.geterr() == before

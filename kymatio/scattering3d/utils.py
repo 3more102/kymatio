@@ -88,8 +88,7 @@ def sqrt(x):
     if np.isrealobj(x) and (x < 0).any():
         warnings.warn("Negative value encountered in sqrt", RuntimeWarning,
             stacklevel=1)
-    old_settings = np.seterr(invalid='ignore')
-    y = np.sqrt(x)
-    np.seterr(**old_settings)
+    with np.errstate(invalid='ignore'):
+        y = np.sqrt(x)
 
     return y
