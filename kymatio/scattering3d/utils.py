@@ -25,6 +25,17 @@ def generate_weighted_sum_of_gaussians(grid, positions, weights, sigma):
             numpy array of size (B, M, N, O)
             B is the batch_size, M, N, O are the size of the signal
     """
+    # Integer subtraction and squaring can wrap before division by sigma.
+    integer_coordinates = grid.dtype.kind in "iu" and positions.dtype.kind in "iu"
+    exact_integer_deltas = False
+    if integer_coordinates:
+        limit = 2**53
+        exact_integer_deltas = any(
+            array.size and (int(array.min()) < -limit or int(array.max()) > limit)
+            for array in (grid, positions))
+        dtype = object if exact_integer_deltas else np.float64
+        grid = grid.astype(dtype)
+        positions = positions.astype(dtype)
     _, M, N, O = grid.shape
     signals = np.zeros((positions.shape[0], M, N, O))
 
@@ -35,10 +46,11 @@ def generate_weighted_sum_of_gaussians(grid, positions, weights, sigma):
                 break
             weight = weights[i_signal, i_point]
             center = positions[i_signal, i_point]
+            dx, dy, dz = (grid[axis] - center[axis] for axis in range(3))
+            if exact_integer_deltas:
+                dx, dy, dz = (delta.astype(np.float64) for delta in (dx, dy, dz))
             signals[i_signal] = np.add(signals[i_signal] , weight * np.exp(
-                -0.5 * ((grid[0] - center[0]) ** 2 +
-                        (grid[1] - center[1]) ** 2 +
-                        (grid[2] - center[2]) ** 2) / sigma**2))
+                -0.5 * (dx ** 2 + dy ** 2 + dz ** 2) / sigma**2))
     return signals / ((2 * np.pi) ** 1.5 * sigma ** 3)
 
 def get_3d_angles(cartesian_grid):
