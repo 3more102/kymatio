@@ -114,3 +114,12 @@ class TestScattering2DNumpy:
         with pytest.raises(RuntimeError) as ve:
             scattering = Scattering2D(10, shape=(10, 10), frontend='numpy')
         assert 'smallest dimension' in ve.value.args[0]
+
+
+@pytest.mark.parametrize("shape", [(8, 12), (12, 8), (16, 16)])
+@pytest.mark.parametrize("attribute, axis", [("M", 0), ("N", 1)])
+def test_deprecated_spatial_dimension(shape, attribute, axis):
+    scattering = Scattering2D(1, shape, frontend="numpy")
+    with pytest.warns(DeprecationWarning, match=f"The attribute {attribute} is deprecated"):
+        assert getattr(scattering, attribute) == shape[axis]
+    assert scattering.shape == shape
