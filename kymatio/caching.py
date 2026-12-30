@@ -51,11 +51,13 @@ def get_cache_dir(name="", cache_base_dir=None, create=True):
     """
     path = os.path.join(
         find_cache_base_dir(cache_base_dir=cache_base_dir), name)
-    if os.path.exists(path):
+    if os.path.isdir(path):
         return path
+    elif os.path.exists(path):
+        raise NotADirectoryError('Cache path is not a directory: {}'.format(path))
     else:
         if create:
-            os.makedirs(path)
+            os.makedirs(path, exist_ok=True)
             return path
         else:
             raise ValueError(
