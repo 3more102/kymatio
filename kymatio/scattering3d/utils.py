@@ -55,10 +55,17 @@ def get_3d_angles(cartesian_grid):
         azimutal: numpy array
             azimutal angles, shape (M, N, O)
     """
-    z, y, x = cartesian_grid
+    grid = np.asarray(cartesian_grid)
+    if np.issubdtype(grid.dtype, np.integer):
+        grid = grid.astype(np.float64)
+    z, y, x = grid
     azimuthal = np.arctan2(y, x)
-    rxy = sqrt(x ** 2 + y ** 2)
-    polar = np.arctan2(z, rxy) + np.pi / 2
+    # Angles are scale invariant; normalizing avoids overflow and underflow
+    # even when the true transverse radius is outside the dtype's range.
+    scale = np.max(np.abs(grid), axis=0)
+    scale = np.where((scale > 0) & np.isfinite(scale), scale, 1)
+    rxy = sqrt((x / scale) ** 2 + (y / scale) ** 2)
+    polar = np.arctan2(z / scale, rxy) + np.pi / 2
     return polar, azimuthal
 
 
