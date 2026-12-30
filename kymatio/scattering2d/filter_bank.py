@@ -46,7 +46,8 @@ def filter_bank(M, N, J, L=8):
     phi_signal_fourier = np.real(fft2(phi_signal))
     # drop the imaginary part, it is zero anyway
     filters['phi'] = {'levels': [], 'j': J}
-    for res in range(J):
+    # The zeroth-order coefficient uses level zero even when J is zero.
+    for res in range(max(J, 1)):
         filters['phi']['levels'].append(
             periodize_filter_fft(phi_signal_fourier, res))
 
