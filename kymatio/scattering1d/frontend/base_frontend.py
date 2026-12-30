@@ -277,13 +277,17 @@ class ScatteringBase1D(ScatteringBase):
     def Q(self):
         if np.any(np.array(self._Q) < 1):
             raise ValueError('Q must always be >= 1, got {}'.format(self._Q))
-        if isinstance(self._Q, int):
-            return (self._Q, 1)
+        if isinstance(self._Q, numbers.Integral):
+            return (int(self._Q), 1)
         elif isinstance(self._Q, tuple):
-            if len(self._Q) == 1:
-                return (self._Q + (1,))
-            elif len(self._Q) == 2:
-                return self._Q
+            # Convert integer scalars before filter-bank arithmetic (notably
+            # unsigned NumPy integers, whose subtraction can promote to float).
+            q = tuple(int(v) if isinstance(v, numbers.Integral) else v
+                      for v in self._Q)
+            if len(q) == 1:
+                return q + (1,)
+            elif len(q) == 2:
+                return q
             raise NotImplementedError("Q must be an integer, 1-tuple or "
                 "2-tuple. Scattering transforms beyond order 2 are not "
                 "implemented. Got: {}".format(self._Q))
@@ -544,13 +548,15 @@ class TimeFrequencyScatteringBase(ScatteringBase1D):
         if np.any(np.array(self.Q_fr) < 1):
             raise ValueError('Q_fr must be >= 1, got {}'.format(self.Q_fr))
 
-        if isinstance(self.Q_fr, int):
-            self.Q_fr = (self.Q_fr,)
+        if isinstance(self.Q_fr, numbers.Integral):
+            self.Q_fr = (int(self.Q_fr),)
         elif isinstance(self.Q_fr, tuple):
             if (len(self.Q_fr) != 1):
                 raise NotImplementedError("Q_fr must be an integer or 1-tuple. "
                                           "Time-frequency scattering "
                                           "beyond order 2 is not implemented.")
+            self.Q_fr = tuple(int(v) if isinstance(v, numbers.Integral) else v
+                              for v in self.Q_fr)
         else:
             raise ValueError("Q_fr must be an integer or 1-tuple.")
 
