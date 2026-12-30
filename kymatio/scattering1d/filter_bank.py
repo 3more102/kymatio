@@ -177,21 +177,24 @@ def compute_temporal_support(h_f, criterion_amplitude=1e-3):
         temporal support which ensures (1) for all rows of h_f
 
     """
-    h = ifft(h_f, axis=1)
-    half_support = h.shape[1] // 2
-    # compute ||h - h_[-N, N]||_1
-    l1_residual = np.fliplr(
-        np.cumsum(np.fliplr(np.abs(h)[:, :half_support]), axis=1))
-    # find the first point above criterion_amplitude
-    if np.any(np.max(l1_residual, axis=0) <= criterion_amplitude):
-        # if it is possible
-        N = np.min(
-            np.where(np.max(l1_residual, axis=0) <= criterion_amplitude)[0])\
-            + 1
+    h = np.abs(ifft(h_f, axis=1))
+    length = h.shape[1]
+    half_support = length // 2
+    # Group samples by circular distance from zero. Pair positive and
+    # negative lags, counting the even-length Nyquist sample only once.
+    paired = h[:, 1:half_support + 1].copy()
+    num_pairs = (length - 1) // 2
+    if num_pairs:
+        paired[:, :num_pairs] += h[:, -num_pairs:][:, ::-1]
+    # At column r, sum both tails strictly outside [-r, r].
+    l1_residual = np.cumsum(paired[:, ::-1], axis=1)[:, ::-1]
+    # Keep a positive support radius as in the padding convention.
+    eligible = np.flatnonzero(
+        np.max(l1_residual, axis=0)[1:] <= criterion_amplitude)
+    if eligible.size:
+        N = eligible[0] + 1
     else:
-        # if there is none:
         N = half_support
-        # Raise a warning to say that there will be border effects
         warnings.warn('Signal support is too small to avoid border effects')
     return N
 
