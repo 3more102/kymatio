@@ -1,5 +1,6 @@
 import numpy as np
 import math
+import numbers
 
 def compute_border_indices(log2_T, J, i0, i1):
     """
@@ -94,8 +95,10 @@ def parse_T(T, J, N_input, T_alias='T'):
     """
     if T is None:
         return 2 ** J, 'local'
-    elif T == 'global':
+    elif isinstance(T, str) and T == 'global':
         return 2 ** J, 'global'
+    elif not isinstance(T, numbers.Real) or T != T:
+        raise ValueError("{} must be a real averaging support or 'global' (got {})".format(T_alias, T))
     elif T > N_input:
         raise ValueError("The support {} of the low-pass filter cannot exceed "
             "input length (got {} > {}). For large averaging size, consider "
