@@ -14,6 +14,9 @@ def scattering3d(x, filters, rotation_covariant, L, J, max_order, backend, avera
         first and second order scattering coefficients,
         stacked along the feature axis
     """
+    if max_order not in (1, 2):
+        raise ValueError("max_order must be 1 or 2")
+
     rfft = backend.rfft
     ifft = backend.ifft
     cdgmm3d = backend.cdgmm3d
