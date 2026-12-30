@@ -171,3 +171,16 @@ class TestBackendUtils:
         assert np.allclose(w[:, 0, ...], x)
         assert np.allclose(w[:, 1, ...], y)
         assert np.allclose(w[:, 2, ...], z)
+
+
+@pytest.mark.parametrize('shape', [(2, 6, 8), (2, 3, 6, 8), (2, 1, 3, 6, 8)])
+@pytest.mark.parametrize('k', [1, 2])
+def test_subsample_fourier_preserves_batch_dimensions(shape, k):
+    # Inverse FFT of Fourier periodization equals spatial decimation.
+    rng = np.random.default_rng(12)
+    spatial = rng.normal(size=shape)
+    spectrum = np.fft.fft2(spatial)
+    result = backend.subsample_fourier(spectrum, k)
+    expected = spatial[..., ::k, ::k]
+    assert result.shape == expected.shape
+    np.testing.assert_allclose(np.fft.ifft2(result), expected, atol=1e-12)

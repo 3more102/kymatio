@@ -69,9 +69,9 @@ class NumpyBackend2D(NumpyBackend):
         """
         cls.complex_check(x)
 
-        y = x.reshape(-1, k, x.shape[1] // k, k, x.shape[2] // k)
+        y = x.reshape(x.shape[:-2] + (k, x.shape[-2] // k, k, x.shape[-1] // k))
 
-        out = y.mean(axis=(1, 3))
+        out = y.mean(axis=(-4, -2))
 
         return out
 
