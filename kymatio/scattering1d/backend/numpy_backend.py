@@ -53,6 +53,8 @@ class NumpyBackend1D(NumpyBackend):
         output : tensor
             The tensor passed along the third dimension.
         """
+        if isinstance(mode, str):
+            mode = mode.lower()
         if mode != 'constant':
             if (pad_left >= x.shape[-1]) or (pad_right >= x.shape[-1]):
                 raise ValueError('Indefinite padding size (larger than tensor).')

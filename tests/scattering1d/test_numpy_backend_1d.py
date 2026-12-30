@@ -159,3 +159,21 @@ def test_split_frequency_axis():
         assert x_split.shape[:-2] == x.shape[:-2]
         assert x_split.shape[-1] == x.shape[-1]
         assert np.allclose(x_split[..., 0, :], x[..., i, :])
+
+
+@pytest.mark.parametrize("mode", ["constant", "CONSTANT", "CoNsTaNt",
+                                  "reflect", "REFLECT", "ReFlEcT",
+                                  "symmetric", "SYMMETRIC", "SyMmEtRiC"])
+def test_pad_case_insensitive_mode(mode):
+    x = np.array([[1., 2., 3., 4.], [4., 3., 2., 1.]])
+    expected = {
+        "constant": [[0., 0., 1., 2., 3., 4., 0.], [0., 0., 4., 3., 2., 1., 0.]],
+        "reflect": [[3., 2., 1., 2., 3., 4., 3.], [2., 3., 4., 3., 2., 1., 2.]],
+        "symmetric": [[2., 1., 1., 2., 3., 4., 4.], [3., 4., 4., 3., 2., 1., 1.]],
+    }
+    np.testing.assert_array_equal(backend.pad(x, 2, 1, mode=mode), expected[mode.lower()])
+
+
+def test_pad_uppercase_constant_large_padding():
+    np.testing.assert_array_equal(backend.pad(np.array([1., 2.]), 3, 2, mode="CONSTANT"),
+                                  [0., 0., 0., 1., 2., 0., 0.])
